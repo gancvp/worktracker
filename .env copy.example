@@ -1,0 +1,7 @@
+WORKTRACKER_DATABASE_URL=postgresql+psycopg2://postgres:postgres@db:5432/worktracker
+WORKTRACKER_LOG_LEVEL=INFO
+WORKTRACKER_ENVIRONMENT=development
+VITE_API_BASE_URL=http://localhost:8000/api
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_DB=worktracker

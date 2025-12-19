@@ -1,0 +1,64 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: worktracker-backend
+  namespace: worktracker
+spec:
+  selector:
+    app: worktracker-backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worktracker-backend
+  namespace: worktracker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: worktracker-backend
+  template:
+    metadata:
+      labels:
+        app: worktracker-backend
+    spec:
+      containers:
+        - name: backend
+          image: ghcr.io/example/worktracker-backend:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: WORKTRACKER_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: worktracker-secrets
+                  key: DATABASE_URL
+            - name: WORKTRACKER_LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: worktracker-config
+                  key: WORKTRACKER_LOG_LEVEL
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
